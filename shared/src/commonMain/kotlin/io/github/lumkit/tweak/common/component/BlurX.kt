@@ -119,6 +119,11 @@ fun rememberWallpaperGlass(
     val renderEffectSupported = remember { isAdvancedRenderEffectSupported() }
     // 不支持模糊的设备上不再逐卡片录制壁纸层，直接用 60% 透明底色让壁纸透出来
     val backdrop = wallpaperBackdrop?.takeIf { wallpaperEnabled && blurEnabled && renderEffectSupported }
+    val bgColor = if (wallpaperEnabled) {
+        color.copy(alpha = .7f)
+    } else {
+        color
+    }
     return if (backdrop != null) {
         object : WallpaperGlass(
             active = true,
@@ -129,7 +134,7 @@ fun rememberWallpaperGlass(
             @Composable
             override fun glassModifier(): Modifier = Modifier.glassBlur(
                 backdrop = backdrop,
-                backgroundColor = color,
+                backgroundColor = bgColor,
                 shape = shape,
                 shadow = shadow,
             )
@@ -156,8 +161,9 @@ fun rememberWallpaperGlass(
 fun glassFallbackColor(color: Color): Color {
     val wallpaperVisible = LocalWallpaperVisible.current
     val renderEffectSupported = remember { isAdvancedRenderEffectSupported() }
-    return if (!renderEffectSupported && wallpaperVisible) {
-        color.copy(alpha = 0.6f)
+    val blurEnabled by AppearanceSettingsStore.enabledBlur.collectAsStateWithLifecycle()
+    return if (!blurEnabled && wallpaperVisible || !renderEffectSupported && !blurEnabled) {
+        color.copy(alpha = .7f)
     } else {
         color
     }
