@@ -24,7 +24,7 @@
 | 图片加载 | Coil 3.5.0（含 GIF/SVG/Ktor 网络支持） |
 | Root 支持 | libsu 6.0.0（TopJohnWu） |
 | Shizuku 支持 | Shizuku API 13.1.5 |
-| 视觉效果 | backdrop 模块（Liquid Glass / 内阴影 / 模糊 / RuntimeShader）+ kyant-shapes 1.2.0 |
+| 视觉效果 | backdrop 2.0.1 远程依赖（Liquid Glass / 内阴影 / 模糊 / RuntimeShader）+ kyant-shapes 1.2.0 |
 | 构建系统 | Gradle (Kotlin DSL) + AGP 9.2.1 + Version Catalog + build-logic Convention Plugins |
 | JNI | CMake 3.22.1，C++ 17，`tweak_shared_native.so` |
 | IPC | AIDL (`IRootFileService`) |
@@ -62,9 +62,6 @@ Tweak-Alpha/
 │   ├── aidl/             # IRootFileService.aidl (Root IPC 接口)
 │   └── kotlin/           # JNI Bridge 层 (NativeFileBridge, GpuInfoBridge, StorageBridge...)
 │
-├── backdrop/             # Liquid Glass 视觉效果库（KMP 库模块）
-│   └── 模糊、阴影、高光、RuntimeShader 渲染管线
-│
 ├── glass/                # Backdrop Demo / Catalog 模块
 │   └── 各种视觉效果展示 Demo
 │
@@ -76,7 +73,7 @@ Tweak-Alpha/
 
 ```
 androidApp → shared → androidSharedNative
-                    → backdrop → kyant-shapes
+                    → backdrop（远程依赖） → kyant-shapes
 glass (独立 demo 模块)
 ```
 

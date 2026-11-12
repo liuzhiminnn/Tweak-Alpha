@@ -27,7 +27,6 @@ import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCanvasBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
-import com.kyant.backdrop.backdrops.rememberContentBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import io.github.lumkit.tweak.ThemeViewModel
 import top.yukonga.miuix.kmp.basic.FabPosition
@@ -106,8 +105,9 @@ fun WallpaperScaffold(
     showWallPaper: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    // 页面内容层：录一次图层后直接画图层，避免每帧把整页内容光栅化两遍
-    val backdrop = rememberContentBackdrop()
+    // 页面内容层：玻璃采样用。远程 backdrop 2.0.1 没有单次录制的变体，
+    // 内容层按“正常绘制 + 再录一份”的方式工作
+    val backdrop = rememberLayerBackdrop()
     val wallpaperBackdrop = rememberLayerBackdrop()
 
     val enabledBackgroundImage by viewModel.enabledBackgroundImage.collectAsStateWithLifecycle()

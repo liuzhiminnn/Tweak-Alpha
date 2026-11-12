@@ -33,5 +33,4 @@ dependencyResolutionManagement {
 include(":androidApp")
 include(":shared")
 include(":androidSharedNative")
-include(":backdrop")
 include(":adlib")

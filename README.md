@@ -47,7 +47,7 @@
 | [libsu](https://github.com/topjohnwu/libsu) | 6.0.0 | ROOT 权限管理 |
 | [MiuiX](https://github.com/compose-miuix-ui/miuix) | 0.9.4 | UI 组件库 |
 | [Coil](https://coil-kt.github.io/coil/) | 3.6.3 | 图片加载 |
-| [Backdrop](https://github.com/Kyant0/AndroidLiquidGlass) | 2.0.1 | 玻璃效果（源码在 `backdrop/`） |
+| [Backdrop](https://github.com/Kyant0/AndroidLiquidGlass) | 2.0.1 | 玻璃效果（远程依赖 `io.github.kyant0:backdrop`） |
 | [Shizuku API](https://github.com/RikkaApps/Shizuku-API) | 13.1.5 | ADB / Shell 特权 |
 | DataStore | 1.2.1 | 数据持久化 |
 | Navigation3 | 1.1.2 | 导航框架 |
@@ -60,7 +60,6 @@ Tweak-Alpha/
 ├── shared/                  # 共享业务逻辑（KMP）
 ├── androidSharedNative/     # 特权文件服务与 native starter
 ├── adlib/                   # ADB / Fastboot 传输
-├── backdrop/                # 玻璃效果
 └── build-logic/             # Gradle 约定插件
 ```
 
@@ -110,7 +109,6 @@ cd Tweak-Alpha
 
 项目已配置代码混淆规则，发布版本会自动启用。规则文件：
 - `androidApp/proguard-rules.pro`
-- `backdrop/proguard-rules.pro`
 
 ## 🤝 贡献指南
 

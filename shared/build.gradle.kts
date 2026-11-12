@@ -70,8 +70,7 @@ kotlin {
             implementation(libs.coil.svg)
 
             // liquid glass
-//            implementation(libs.liquid.glass)
-            implementation(projects.backdrop)
+            implementation(libs.liquid.glass)
             implementation(libs.kyant.shapes)
             implementation(libs.androidx.documentfile)
 
