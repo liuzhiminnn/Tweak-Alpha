@@ -158,6 +158,7 @@ import tweak_alpha.shared.generated.resources.ic_user_apps
 import tweak_alpha.shared.generated.resources.text_abi_32
 import tweak_alpha.shared.generated.resources.text_abi_64
 import tweak_alpha.shared.generated.resources.text_android_api_format
+import tweak_alpha.shared.generated.resources.text_android_api_unknown_format
 import tweak_alpha.shared.generated.resources.text_app_detail
 import tweak_alpha.shared.generated.resources.text_app_info_apk_size
 import tweak_alpha.shared.generated.resources.text_app_info_data_dir
@@ -1897,14 +1898,23 @@ private fun AppInfoDetailRow(
 @Composable
 private fun formatAndroidApiLabel(sdk: Int): String {
     if (sdk <= 0) return "--"
-    return stringResource(
-        Res.string.text_android_api_format,
-        androidReleaseName(sdk),
-        sdk,
-    )
+    val release = androidReleaseName(sdk)
+    return if (release != null) {
+        stringResource(
+            Res.string.text_android_api_format,
+            release,
+            sdk,
+        )
+    } else {
+        // 版本表里没有的 API（例如未来的新版本）不再直接拼成 "Android 38"
+        stringResource(Res.string.text_android_api_unknown_format, sdk)
+    }
 }
 
-private fun androidReleaseName(sdk: Int): String = when (sdk) {
+/** 已知 API 对应的 Android 版本名；表里没有的返回 null，由调用方显示“未知版本”。 */
+private fun androidReleaseName(sdk: Int): String? = when (sdk) {
+    19 -> "4.4"
+    20 -> "4.4W"
     21 -> "5.0"
     22 -> "5.1"
     23 -> "6.0"
@@ -1921,5 +1931,6 @@ private fun androidReleaseName(sdk: Int): String = when (sdk) {
     34 -> "14"
     35 -> "15"
     36 -> "16"
-    else -> sdk.toString()
+    37 -> "17"
+    else -> null
 }
