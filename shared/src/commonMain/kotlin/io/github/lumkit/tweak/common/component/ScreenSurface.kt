@@ -106,6 +106,7 @@ fun WallpaperScaffold(
     showWallPaper: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    // 页面内容层：录一次图层后直接画图层，避免每帧把整页内容光栅化两遍
     val backdrop = rememberContentBackdrop()
     val wallpaperBackdrop = rememberLayerBackdrop()
 

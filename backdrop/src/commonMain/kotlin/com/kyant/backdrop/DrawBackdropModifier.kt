@@ -22,7 +22,6 @@ import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.ObserverModifierNode
-import androidx.compose.ui.node.invalidatePlacement
 import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
@@ -173,10 +172,6 @@ private class DrawBackdropElement(
     }
 
     override fun update(node: DrawBackdropNode) {
-        // 裁剪图层在 place 阶段才写入，形状类型变化后必须重新放置，
-        // 否则关闭圆角/玻璃后旧轮廓会继续生效（表现为偶发圆角）。
-        // 只比较类型：部分形状实现没有 equals，逐帧比较会带来无谓的重新布局。
-        val shapeChanged = node.shapeProvider.innerShape::class != shapeProvider.innerShape::class
         node.backdrop = backdrop
         node.shapeProvider = shapeProvider
         node.effects = effects
@@ -190,9 +185,6 @@ private class DrawBackdropElement(
         node.onDrawSurface = onDrawSurface
         node.onDrawFront = onDrawFront
         node.invalidateDrawCache()
-        if (shapeChanged) {
-            node.invalidatePlacement()
-        }
     }
 
     override fun InspectorInfo.inspectableProperties() {
@@ -259,9 +251,6 @@ private class DrawBackdropNode(
 
     private var graphicsLayer: GraphicsLayer? = null
 
-    /** 上一次采样时被采样图层的版本号，用于订阅图层内容变化。 */
-    private var sampledContentVersion: Int = 0
-
     private val layoutLayerBlock: GraphicsLayerScope.() -> Unit = {
         clip = true
         shape = shapeProvider.shape
@@ -325,9 +314,6 @@ private class DrawBackdropNode(
     }
 
     override fun ContentDrawScope.draw() {
-        // 读取版本号：图层内容更新（滚动/重录）时自动重绘玻璃，避免保留旧采样
-        sampledContentVersion = backdrop.contentVersion
-
         if (effectScope.update(this)) {
             updateEffects()
         }

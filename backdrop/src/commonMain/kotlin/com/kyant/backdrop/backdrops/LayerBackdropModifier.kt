@@ -55,15 +55,13 @@ private class LayerBackdropNode(
 
     override fun ContentDrawScope.draw() {
         if (backdrop.recordsContent) {
-            // 内容层：只光栅化一次，采样和显示共用同一张图层
+            // 内容层：只光栅化一次，显示和玻璃采样共用同一张图层
             recordLayer(backdrop.graphicsLayer) { this@draw.drawContent() }
             drawLayer(backdrop.graphicsLayer)
         } else {
             drawContent()
             recordLayer(backdrop.graphicsLayer) { backdrop.onDraw(this@draw) }
         }
-        // 通知采样方：图层内容已更新，玻璃需要重绘，否则会保留旧的采样结果
-        backdrop.notifyContentChanged()
     }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
