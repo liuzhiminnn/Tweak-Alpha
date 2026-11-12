@@ -69,6 +69,7 @@ import io.github.lumkit.tweak.common.component.LineChartData
 import io.github.lumkit.tweak.common.component.LineChartXAxisData
 import io.github.lumkit.tweak.common.component.LintCurveChart
 import io.github.lumkit.tweak.common.component.LocalBackdrop
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.component.ScreenSurface
 import io.github.lumkit.tweak.common.component.SmoothLineChart
@@ -297,6 +298,7 @@ fun ChargeStatisticsScreen(
             },
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier
                     .layerBackdrop(backdrop)
@@ -312,7 +314,7 @@ fun ChargeStatisticsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item {
-                    ChargeStateContent(viewModel)
+                    ChargeStateContent(viewModel, glass)
                 }
                 if (chargeSample.isEmpty()) {
                     item {
@@ -330,13 +332,13 @@ fun ChargeStatisticsScreen(
                     }
                 } else {
                     item {
-                        ChargePowerTimeChart( chargeSample)
+                        ChargePowerTimeChart(chargeSample, glass)
                     }
                     item {
-                        ChargeLevelTimeChart(chargeSample)
+                        ChargeLevelTimeChart(chargeSample, glass)
                     }
                     item {
-                        ChargeTemperatureTimeChart(chargeSample)
+                        ChargeTemperatureTimeChart(chargeSample, glass)
                     }
                 }
             }
@@ -345,7 +347,10 @@ fun ChargeStatisticsScreen(
 }
 
 @Composable
-private fun ChargeStateContent(viewModel: ChargeStatisticsViewModel) {
+private fun ChargeStateContent(
+    viewModel: ChargeStatisticsViewModel,
+    glass: WallpaperGlass,
+) {
     val state = viewModel.chartState
     val chargeHistory by viewModel.chartSamples.collectAsStateWithLifecycle()
     val chargeState by viewModel.chargeState.collectAsStateWithLifecycle()
@@ -382,9 +387,8 @@ private fun ChargeStateContent(viewModel: ChargeStatisticsViewModel) {
         }
     }
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         Row(
@@ -560,7 +564,8 @@ private enum class ChargePowerChartMode {
 
 @Composable
 private fun ChargePowerTimeChart(
-    samples: List<ChargeStatisticsViewModel.ChargeChartSample>
+    samples: List<ChargeStatisticsViewModel.ChargeChartSample>,
+    glass: WallpaperGlass,
 ) {
     var mode by rememberSaveable { mutableStateOf(ChargePowerChartMode.Power) }
     var modePopupVisible by remember { mutableStateOf(false) }
@@ -595,9 +600,8 @@ private fun ChargePowerTimeChart(
     }
     val chartSnapshot = rememberStableChargeChartSnapshot(samples, snapshot)
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -663,7 +667,8 @@ private fun ChargePowerTimeChart(
 
 @Composable
 private fun ChargeLevelTimeChart(
-    samples: List<ChargeStatisticsViewModel.ChargeChartSample>
+    samples: List<ChargeStatisticsViewModel.ChargeChartSample>,
+    glass: WallpaperGlass,
 ) {
     val primaryColor = MiuixTheme.colorScheme.primary.copy(alpha = .5f)
     val title = stringResource(Res.string.text_charge_chart_level_time)
@@ -681,9 +686,8 @@ private fun ChargeLevelTimeChart(
     }
     val chartSnapshot = rememberStableChargeChartSnapshot(samples, snapshot)
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         SmallTitle(text = title)
@@ -695,7 +699,8 @@ private fun ChargeLevelTimeChart(
 
 @Composable
 private fun ChargeTemperatureTimeChart(
-    samples: List<ChargeStatisticsViewModel.ChargeChartSample>
+    samples: List<ChargeStatisticsViewModel.ChargeChartSample>,
+    glass: WallpaperGlass,
 ) {
     val primaryColor = MiuixTheme.colorScheme.primary.copy(alpha = .5f)
     val title = stringResource(Res.string.text_charge_chart_temperature_time)
@@ -713,9 +718,8 @@ private fun ChargeTemperatureTimeChart(
     }
     val chartSnapshot = rememberStableChargeChartSnapshot(samples, snapshot)
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         SmallTitle(text = title)

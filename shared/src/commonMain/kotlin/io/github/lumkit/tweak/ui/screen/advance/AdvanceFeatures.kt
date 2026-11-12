@@ -105,6 +105,7 @@ private fun AdvanceFeaturesScreen(
             floatingToolbarPosition = ToolbarPosition.BottomEnd,
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier.layerBackdrop(backdrop)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
@@ -122,10 +123,9 @@ private fun AdvanceFeaturesScreen(
                         Column {
                             Spacer(modifier = Modifier.height(12.dp))
                             SmallTitle(text = categorize.title)
-                            val glass = rememberWallpaperGlass()
                             Column(
                                 modifier = Modifier.fillMaxWidth()
-                                    .then(glass.modifier)
+                                    .then(glass.glassModifier())
                                     .clip(Rectangle.copy(cornerRadius = CardDefaults.CornerRadius))
                                     .background(glass.color),
                             ) {

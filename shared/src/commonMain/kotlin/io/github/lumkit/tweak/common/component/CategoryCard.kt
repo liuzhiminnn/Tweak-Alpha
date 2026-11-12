@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,16 +28,14 @@ fun CategoryCard(
     modifier: Modifier = Modifier,
     subTitle: String = "",
     pressFeedbackType: PressFeedbackType = PressFeedbackType.Sink,
+    color: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = modifier.fillMaxWidth()
-            .then(glass.modifier),
+        modifier = modifier.fillMaxWidth(),
         pressFeedbackType = pressFeedbackType,
         colors = CardDefaults.defaultColors(
-            color = glass.color,
+            color = color,
         )
     ) {
         Row(

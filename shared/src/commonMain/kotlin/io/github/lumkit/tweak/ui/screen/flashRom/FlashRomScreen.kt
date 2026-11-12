@@ -42,6 +42,7 @@ import io.github.lumkit.tweak.common.component.Block
 import io.github.lumkit.tweak.common.component.LocalBackdrop
 import io.github.lumkit.tweak.common.component.ScreenSurface
 import io.github.lumkit.tweak.common.component.TopBar
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.WallpaperScaffold
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.feature.FastbootManager
@@ -245,6 +246,7 @@ private fun FlashRomScreen(
             floatingToolbarPosition = ToolbarPosition.BottomEnd,
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     modifier = Modifier.layerBackdrop(backdrop)
@@ -260,20 +262,20 @@ private fun FlashRomScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item {
-                        ConnectionDevicesContent(viewModel, scope, hostState)
+                        ConnectionDevicesContent(viewModel, scope, hostState, glass)
                     }
                     item {
-                        ModeSelectionContent(viewModel)
+                        ModeSelectionContent(viewModel, glass)
                     }
                     item {
                         if (mode == FlashRomViewModel.LineFlashMode.Image) {
-                            ImageFlashContent(viewModel)
+                            ImageFlashContent(viewModel, glass)
                         } else {
-                            ChooseRomContent(viewModel)
+                            ChooseRomContent(viewModel, glass)
                         }
                     }
                     item {
-                        FlashProgressContent(viewModel)
+                        FlashProgressContent(viewModel, glass)
                     }
                 }
 
@@ -335,6 +337,7 @@ private fun FlashRomScreen(
 
 @Composable
 private fun PreferenceGroup(
+    glass: WallpaperGlass,
     modifier: Modifier = Modifier,
     title: String = "",
     content: @Composable ColumnScope.() -> Unit,
@@ -343,9 +346,8 @@ private fun PreferenceGroup(
         if (title.isNotBlank()) {
             SmallTitle(title)
         }
-        val glass = rememberWallpaperGlass()
         Card(
-            modifier = Modifier.fillMaxWidth().then(glass.modifier),
+            modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
             pressFeedbackType = PressFeedbackType.None,
             colors = CardDefaults.defaultColors(color = glass.color),
         ) {
@@ -359,9 +361,11 @@ private fun ConnectionDevicesContent(
     viewModel: FlashRomViewModel,
     scope: CoroutineScope,
     hostState: SnackbarHostState,
+    glass: WallpaperGlass,
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     PreferenceGroup(
+        glass = glass,
         modifier = Modifier.fillMaxWidth(),
         title = stringResource(Res.string.text_devices),
     ) {
@@ -417,14 +421,14 @@ private fun ConnectionDevicesContent(
 }
 
 @Composable
-private fun ModeSelectionContent(viewModel: FlashRomViewModel) {
+private fun ModeSelectionContent(viewModel: FlashRomViewModel, glass: WallpaperGlass) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val mode by viewModel.mode.collectAsStateWithLifecycle()
     val items = listOf(
         stringResource(Res.string.text_line_flash_mode_package),
         stringResource(Res.string.text_line_flash_mode_image),
     )
-    PreferenceGroup(modifier = Modifier.fillMaxWidth()) {
+    PreferenceGroup(glass = glass, modifier = Modifier.fillMaxWidth()) {
         Block {
             OverlayDropdownPreference(
                 title = stringResource(Res.string.text_line_flash_mode),
@@ -503,7 +507,7 @@ private fun Actions(viewModel: FlashRomViewModel) {
 }
 
 @Composable
-private fun ChooseRomContent(viewModel: FlashRomViewModel) {
+private fun ChooseRomContent(viewModel: FlashRomViewModel, glass: WallpaperGlass) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val scriptSelectionEnabled by viewModel.scriptSelectionEnabled.collectAsStateWithLifecycle()
 
@@ -512,6 +516,7 @@ private fun ChooseRomContent(viewModel: FlashRomViewModel) {
     }
 
     PreferenceGroup(
+        glass = glass,
         modifier = Modifier.fillMaxWidth(),
         title = stringResource(Res.string.text_choose_rom_title),
     ) {
@@ -597,7 +602,7 @@ private fun LineFlashScript.displayLabel(): String {
 }
 
 @Composable
-private fun ImageFlashContent(viewModel: FlashRomViewModel) {
+private fun ImageFlashContent(viewModel: FlashRomViewModel, glass: WallpaperGlass) {
     val images by viewModel.images.collectAsStateWithLifecycle()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val partitionChoices by viewModel.imagePartitionChoices.collectAsStateWithLifecycle()
@@ -615,6 +620,7 @@ private fun ImageFlashContent(viewModel: FlashRomViewModel) {
     }
 
     PreferenceGroup(
+        glass = glass,
         modifier = Modifier.fillMaxWidth(),
         title = stringResource(Res.string.text_flash_image_title),
     ) {
@@ -817,7 +823,7 @@ private fun PartitionChoiceRow(
 }
 
 @Composable
-private fun FlashProgressContent(viewModel: FlashRomViewModel) {
+private fun FlashProgressContent(viewModel: FlashRomViewModel, glass: WallpaperGlass) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     if (ui.phase == FlashRomViewModel.Phase.Idle && ui.errorMessage.isNullOrBlank()) {
         return
@@ -834,6 +840,7 @@ private fun FlashProgressContent(viewModel: FlashRomViewModel) {
     }
 
     PreferenceGroup(
+        glass = glass,
         modifier = Modifier.fillMaxWidth(),
         title = title,
     ) {

@@ -127,6 +127,7 @@ import tweak_alpha.shared.generated.resources.text_update_resume
 import tweak_alpha.shared.generated.resources.text_update_status
 import tweak_alpha.shared.generated.resources.text_update_suspend
 import androidx.compose.ui.graphics.Color
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 
 internal val UpdateSystemProvider = object : FeatureProvider {
@@ -331,6 +332,7 @@ fun UpdateSystemScreen() {
             },
         ) {
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             var buttonHeight by remember { mutableStateOf(0.dp) }
             val selectedRom by UpdateEngineViewModel.selectedRom.collectAsStateWithLifecycle()
 
@@ -349,7 +351,7 @@ fun UpdateSystemScreen() {
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
-                        InfoCard()
+                        InfoCard(glass)
                     }
 
                     item {
@@ -357,7 +359,7 @@ fun UpdateSystemScreen() {
                     }
 
                     item {
-                        KeepPartition()
+                        KeepPartition(glass)
                     }
                 }
 
@@ -393,7 +395,7 @@ expect fun rememberAndroidVersionDetail(): State<String>
 expect fun rememberAliveSlot(): State<String>
 
 @Composable
-private fun InfoCard() {
+private fun InfoCard(glass: WallpaperGlass) {
     val androidVersionDetail by rememberAndroidVersionDetail()
     val aliveSlot by rememberAliveSlot()
     val status by UpdateEngineViewModel.updateStatus.collectAsStateWithLifecycle()
@@ -420,11 +422,9 @@ private fun InfoCard() {
         }
     )
 
-    val glass = rememberWallpaperGlass()
-
     Card(
         modifier = Modifier.fillMaxWidth()
-            .then(glass.modifier),
+            .then(glass.glassModifier()),
         pressFeedbackType = PressFeedbackType.Sink,
         colors = CardDefaults.defaultColors(
             color = glass.color,
@@ -519,7 +519,7 @@ private fun InstallContent() {
 
                 Card(
                     modifier = Modifier.fillMaxWidth()
-                        .then(glass.modifier),
+                        .then(glass.glassModifier()),
                     pressFeedbackType = PressFeedbackType.Sink,
                     colors = CardDefaults.defaultColors(
                         color = glass.color
@@ -556,7 +556,7 @@ private fun InstallContent() {
 }
 
 @Composable
-private fun KeepPartition() {
+private fun KeepPartition(glass: WallpaperGlass) {
     val scope = rememberCoroutineScope()
     val keepPartition by TweakDataStore.keepPartitionFlow()
         .collectAsStateWithLifecycle(initialValue = false)
@@ -574,11 +574,9 @@ private fun KeepPartition() {
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
         modifier = Modifier.fillMaxWidth()
-            .then(glass.modifier),
+            .then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color
         )

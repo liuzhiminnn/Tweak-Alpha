@@ -78,6 +78,7 @@ fun SpecialThanksScreen(
             },
         ) {
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier.layerBackdrop(backdrop)
                     .fillMaxSize()
@@ -96,10 +97,8 @@ fun SpecialThanksScreen(
                     } else {
                         ""
                     }
-                    val glass = rememberWallpaperGlass()
-
                     Card(
-                        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+                        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
                         colors = CardDefaults.defaultColors(
                             color = glass.color,
                         )

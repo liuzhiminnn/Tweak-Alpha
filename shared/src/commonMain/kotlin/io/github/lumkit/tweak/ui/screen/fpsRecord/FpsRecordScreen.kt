@@ -116,6 +116,7 @@ import tweak_alpha.shared.generated.resources.text_recording_avg
 import tweak_alpha.shared.generated.resources.text_recording_duration
 import androidx.compose.ui.graphics.Color
 import com.kyant.shapes.Capsule
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import top.yukonga.miuix.kmp.basic.CardDefaults
 
@@ -241,6 +242,7 @@ private fun FpsRecordContent() {
             floatingToolbarPosition = ToolbarPosition.BottomEnd
         ) {
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier.layerBackdrop(backdrop)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
@@ -256,7 +258,7 @@ private fun FpsRecordContent() {
             ) {
 
                 item {
-                    InfoContent(viewModel)
+                    InfoContent(viewModel, glass)
                 }
 
                 item {
@@ -275,7 +277,7 @@ private fun FpsRecordContent() {
                     items = sessionNotes,
                     key = { it.sessionId }
                 ) { noteVo ->
-                    RecordItem(noteVo, actionState) { sessionId ->
+                    RecordItem(noteVo, actionState, glass) { sessionId ->
                         navigator.navigate(Screen.FpsRecordDetail(sessionId))
                     }
                 }
@@ -286,13 +288,11 @@ private fun FpsRecordContent() {
 
 
 @Composable
-private fun InfoContent(viewModel: FpsRecordViewModel) {
+private fun InfoContent(viewModel: FpsRecordViewModel, glass: WallpaperGlass) {
     val platformInfo by viewModel.platformInfoState.collectAsStateWithLifecycle()
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = glass.modifier,
+        modifier = glass.glassModifier(),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -389,7 +389,7 @@ private fun RecordHead(
                     color = MiuixTheme.colorScheme.primary,
                     style = MiuixTheme.textStyles.body2,
                     modifier = Modifier.background(glass.color, shape = glass.shape)
-                        .then(glass.modifier)
+                        .then(glass.glassModifier())
                         .clip(
                             Rectangle.copy(16.dp)
                         ).clickable {
@@ -408,15 +408,14 @@ private fun RecordHead(
 private fun RecordItem(
     noteVo: FpsRecordViewModel.FpsSessionNoteVo,
     actionState: State<Boolean>,
+    glass: WallpaperGlass,
     onTap: (id: Long) -> Unit
 ) {
     val selectedSessionIds by FpsRecordViewModel.selectedSessionIds.collectAsStateWithLifecycle()
     val selected = noteVo.sessionId in selectedSessionIds
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = glass.modifier,
+        modifier = glass.glassModifier(),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -507,7 +506,7 @@ private fun FloatActionBar(
             .onSizeChanged {
                 onSizeChanged(it)
             }
-            .then(glass.modifier),
+            .then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         ),

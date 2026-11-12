@@ -77,6 +77,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -296,6 +297,7 @@ fun DischargeStatisticsScreen(
             },
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier
                     .layerBackdrop(backdrop)
@@ -313,20 +315,23 @@ fun DischargeStatisticsScreen(
                 item {
                     DischargeProcessCard(
                         viewModel = viewModel,
+                        glass = glass,
                         onHelpClick = { processHelpVisible = true },
                     )
                 }
                 item {
-                    DischargeSummaryCard(viewModel)
+                    DischargeSummaryCard(viewModel, glass)
                 }
                 item {
                     DischargeScenesCard(
                         viewModel = viewModel,
+                        glass = glass,
                         onHelpClick = { scenesHelpVisible = true },
                     )
                 }
                 item {
                     DischargeBottomLinks(
+                        glass = glass,
                         onChargeStatistics = {
                             navigator.navigate(Screen.ChargeStatistics)
                         },
@@ -342,6 +347,7 @@ private const val PLACEHOLDER = "—"
 @Composable
 private fun DischargeProcessCard(
     viewModel: DischargeStatisticsViewModel,
+    glass: WallpaperGlass,
     onHelpClick: () -> Unit,
 ) {
     val hasSamples by viewModel.hasChartSamples.collectAsStateWithLifecycle()
@@ -355,9 +361,8 @@ private fun DischargeProcessCard(
     val levelLabel = stringResource(Res.string.text_battery_level)
     val notCharging = stringResource(Res.string.text_discharge_status_not_charging)
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         Row(
@@ -434,7 +439,10 @@ private fun InfoChip(text: String) {
 }
 
 @Composable
-private fun DischargeSummaryCard(viewModel: DischargeStatisticsViewModel) {
+private fun DischargeSummaryCard(
+    viewModel: DischargeStatisticsViewModel,
+    glass: WallpaperGlass,
+) {
     val summary by viewModel.summary.collectAsStateWithLifecycle()
     val etaText by viewModel.etaText.collectAsStateWithLifecycle()
     val screenOnDurationMs by viewModel.screenOnDurationMs.collectAsStateWithLifecycle()
@@ -446,9 +454,8 @@ private fun DischargeSummaryCard(viewModel: DischargeStatisticsViewModel) {
         formatDischargeSessionDuration(0L, it)
     } ?: PLACEHOLDER
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         SmallTitle(text = stringResource(Res.string.text_discharge_summary))
@@ -500,6 +507,7 @@ private fun RowScope.SummaryMetric(
 @Composable
 private fun DischargeScenesCard(
     viewModel: DischargeStatisticsViewModel,
+    glass: WallpaperGlass,
     onHelpClick: () -> Unit,
 ) {
     val appRows by viewModel.appRows.collectAsStateWithLifecycle()
@@ -515,9 +523,8 @@ private fun DischargeScenesCard(
         DischargeStatisticsViewModel.AppSortMode.UsedWh -> sortUsedWh
     }
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         Row(
@@ -673,11 +680,11 @@ private fun DischargeAppUsageItem(
 
 @Composable
 private fun DischargeBottomLinks(
+    glass: WallpaperGlass,
     onChargeStatistics: () -> Unit,
 ) {
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         BasicComponent(

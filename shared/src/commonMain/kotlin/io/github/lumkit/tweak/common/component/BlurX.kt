@@ -102,7 +102,7 @@ fun Modifier.glassBlur(
  * 壁纸和模糊都开启时，用单独录制的壁纸层给卡片做 [glassBlur]。
  * 卡片在页面录制层里面，不能模糊 [LocalBackdrop]。
  *
- * 生效时 [WallpaperGlass.color] 为透明，模糊和半透明底色画在 [WallpaperGlass.modifier] 上。
+ * 生效时 [WallpaperGlass.color] 为透明，模糊和半透明底色画在 [WallpaperGlass.glassModifier] 上。
  * 未生效时 modifier 为空；设备不支持模糊但显示了壁纸时，底色统一用 60% 不透明度，
  * 其余情况沿用传入的底色。
  */
@@ -120,24 +120,31 @@ fun rememberWallpaperGlass(
     // 不支持模糊的设备上不再逐卡片录制壁纸层，直接用 60% 透明底色让壁纸透出来
     val backdrop = wallpaperBackdrop?.takeIf { wallpaperEnabled && blurEnabled && renderEffectSupported }
     return if (backdrop != null) {
-        WallpaperGlass(
+        object : WallpaperGlass(
             active = true,
-            modifier = Modifier.glassBlur(
+            color = Color.Transparent,
+            shape = shape,
+        ) {
+            @Suppress("ModifierFactoryExtensionFunction")
+            @Composable
+            override fun glassModifier(): Modifier = Modifier.glassBlur(
                 backdrop = backdrop,
                 backgroundColor = color,
                 shape = shape,
                 shadow = shadow,
-            ),
-            color = Color.Transparent,
-            shape = shape,
-        )
+            )
+        }
     } else {
-        WallpaperGlass(
+        val fallbackColor = glassFallbackColor(color)
+        object : WallpaperGlass(
             active = false,
-            modifier = Modifier,
-            color = glassFallbackColor(color),
+            color = fallbackColor,
             shape = shape,
-        )
+        ) {
+            @Suppress("ModifierFactoryExtensionFunction")
+            @Composable
+            override fun glassModifier(): Modifier = Modifier
+        }
     }
 }
 
@@ -173,9 +180,12 @@ private fun rememberGlassBackdrop(backdrop: Backdrop): Backdrop {
 }
 
 @Immutable
-class WallpaperGlass(
+abstract class WallpaperGlass(
     val active: Boolean,
-    val modifier: Modifier,
     val color: Color,
     val shape: Shape,
-)
+) {
+    @Suppress("ModifierFactoryExtensionFunction")
+    @Composable
+    abstract fun glassModifier(): Modifier
+}

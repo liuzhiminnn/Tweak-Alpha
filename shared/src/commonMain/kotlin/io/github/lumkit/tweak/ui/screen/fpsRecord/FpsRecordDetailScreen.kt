@@ -60,6 +60,7 @@ import io.github.lumkit.tweak.common.component.SmoothLineChart
 import io.github.lumkit.tweak.common.component.TopBar
 import io.github.lumkit.tweak.common.component.VerticalBarChart
 import io.github.lumkit.tweak.common.component.VerticalBarChartStyleType
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.database.fps.table.FpsRecordDetailAggregate
 import io.github.lumkit.tweak.common.utils.CpuFrequencyUtil
 import io.github.lumkit.tweak.common.utils.formatElapsedTime
@@ -167,6 +168,7 @@ fun FpsRecordDetailScreen(
             floatingToolbarPosition = ToolbarPosition.BottomEnd
         ) {
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier.layerBackdrop(backdrop)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
@@ -185,6 +187,7 @@ fun FpsRecordDetailScreen(
                         platformName = detail?.platformName ?: "",
                         deviceName = detail?.deviceModel ?: "",
                         platformVersionName = detail?.platformVersionName ?: "",
+                        glass = glass,
                     )
                 }
 
@@ -202,48 +205,50 @@ fun FpsRecordDetailScreen(
                         fpsLow5 = (detail?.low5Fps ?: 0.0).toFloat(),
                         temperatureMax = detail?.maxBatteryTemperature?.toFloat() ?: 25f,
                         powerAvg = detail?.avgPower?.toFloat() ?: 0f,
-                        deviceResolution = detail?.deviceResolution
+                        deviceResolution = detail?.deviceResolution,
+                        glass = glass,
                     )
                 }
 
                 item {
                     FpsChart(
                         detail = detail,
+                        glass = glass,
                     )
                 }
 
                 item {
-                    FrameTimeChart(detail = detail)
+                    FrameTimeChart(detail = detail, glass = glass)
                 }
 
                 item {
-                    CpuLoadsChart(detail = detail)
+                    CpuLoadsChart(detail = detail, glass = glass)
                 }
 
                 item {
-                    CpuFreqChart(detail = detail)
+                    CpuFreqChart(detail = detail, glass = glass)
                 }
 
                 item {
-                    CpuCyclesChart(detail = detail)
+                    CpuCyclesChart(detail = detail, glass = glass)
                 }
 
                 if (!hideDDR) {
                     item {
-                        MemoryFreqChart(detail = detail)
+                        MemoryFreqChart(detail = detail, glass = glass)
                     }
                 }
 
                 item {
-                    PowerChart(detail = detail)
+                    PowerChart(detail = detail, glass = glass)
                 }
 
                 item {
-                    CpuTemperatureChart(detail = detail)
+                    CpuTemperatureChart(detail = detail, glass = glass)
                 }
 
                 item {
-                    ThreadsInfoItem(detail = detail) { aggregate ->
+                    ThreadsInfoItem(detail = detail, glass = glass) { aggregate ->
                         navigator.navigate(Screen.FpsRecordThreads(aggregate.sessionId))
                     }
                 }
@@ -258,11 +263,10 @@ private fun DeviceInfoContent(
     platformName: String,
     deviceName: String,
     platformVersionName: String,
+    glass: WallpaperGlass,
 ) {
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = glass.modifier,
+        modifier = glass.glassModifier(),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -355,12 +359,11 @@ private fun RecordAppInfo(
     temperatureMax: Float,
     powerAvg: Float,
     deviceResolution: String?,
+    glass: WallpaperGlass,
 ) {
-    val glass = rememberWallpaperGlass()
-
     Card(
         modifier = Modifier.padding(top = 16.dp)
-            .then(glass.modifier),
+            .then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -502,6 +505,7 @@ val FpsChartMode.stringResource: StringResource
 @Composable
 private fun FpsChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     var fpsChartMode by rememberSaveable { mutableStateOf(FpsChartMode.Temperature) }
     val primaryColor = MiuixTheme.colorScheme.primary.copy(.5f)
@@ -528,11 +532,9 @@ private fun FpsChart(
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
         modifier = Modifier.fillMaxWidth()
-            .then(glass.modifier),
+            .then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -722,6 +724,7 @@ private fun List<Double>.toSizedFloatList(size: Int): List<Float> {
 @Composable
 private fun FrameTimeChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     val primary = MiuixTheme.colorScheme.primary.copy(alpha = .5f)
 
@@ -755,11 +758,9 @@ private fun FrameTimeChart(
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
         modifier = Modifier.fillMaxWidth()
-            .then(glass.modifier),
+            .then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -797,6 +798,7 @@ private fun FrameTimeChart(
 @Composable
 private fun CpuLoadsChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     val primary = MiuixTheme.colorScheme.primary
 
@@ -867,10 +869,8 @@ private fun CpuLoadsChart(
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -969,6 +969,7 @@ private fun CpuLoadsChart(
 @Composable
 private fun CpuFreqChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     val primary = MiuixTheme.colorScheme.primary
 
@@ -1038,10 +1039,8 @@ private fun CpuFreqChart(
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -1136,6 +1135,7 @@ private fun CpuFreqChart(
 @Composable
 private fun CpuCyclesChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     val primary = MiuixTheme.colorScheme.primary
     val cpuTemperatureLabel = stringResource(Res.string.text_cpu_temperature)
@@ -1194,10 +1194,8 @@ private fun CpuCyclesChart(
         clusterInfo = cpuFrequencyUtil.getClusterInfo().map { it.map { it.toInt() } }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -1250,6 +1248,7 @@ private fun CpuCyclesChart(
 @Composable
 private fun MemoryFreqChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     val primary = MiuixTheme.colorScheme.primary
     val title = stringResource(Res.string.text_memory_frequency)
@@ -1276,10 +1275,8 @@ private fun MemoryFreqChart(
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -1319,6 +1316,7 @@ private fun MemoryFreqChart(
 @Composable
 private fun PowerChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     val primary = MiuixTheme.colorScheme.primary
     val secondary = Color(0x8CFF8A65)
@@ -1351,10 +1349,8 @@ private fun PowerChart(
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -1429,6 +1425,7 @@ private fun PowerChart(
 @Composable
 private fun CpuTemperatureChart(
     detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
 ) {
     val primary = MiuixTheme.colorScheme.primary
     val title = stringResource(Res.string.text_cpu_temperature)
@@ -1455,10 +1452,8 @@ private fun CpuTemperatureChart(
         }
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )
@@ -1728,11 +1723,13 @@ private fun Map<Int, Boolean>.toggleCpuLoadOption(index: Int): LinkedHashMap<Int
 }
 
 @Composable
-private fun ThreadsInfoItem(detail: FpsRecordDetailAggregate?, onTap: (FpsRecordDetailAggregate) -> Unit) {
-    val glass = rememberWallpaperGlass()
-
+private fun ThreadsInfoItem(
+    detail: FpsRecordDetailAggregate?,
+    glass: WallpaperGlass,
+    onTap: (FpsRecordDetailAggregate) -> Unit,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )

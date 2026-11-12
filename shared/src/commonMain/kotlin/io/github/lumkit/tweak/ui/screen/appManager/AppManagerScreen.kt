@@ -92,6 +92,7 @@ import io.github.lumkit.tweak.common.component.SmallTopAppBar
 import io.github.lumkit.tweak.common.component.WallpaperScaffold
 import io.github.lumkit.tweak.common.component.glassBlur
 import io.github.lumkit.tweak.common.component.glassFallbackColor
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.utils.AppInfo
 import io.github.lumkit.tweak.common.utils.AppState
@@ -1356,6 +1357,7 @@ private fun AppItems(
     val selectablePackageNames = remember(currentAppList) {
         currentAppList.map { it.packageName }.toSet()
     }
+    val glass = rememberWallpaperGlass()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize()
@@ -1375,6 +1377,7 @@ private fun AppItems(
         ) { info ->
             AppItem(
                 appInfo = info,
+                glass = glass,
                 selectMode = selectMode,
                 selected = info.packageName in selectedApps,
                 onTap = onTap,
@@ -1412,6 +1415,7 @@ private fun List<AppInfo>.filterByQuery(query: String): List<AppInfo> {
 @Composable
 private fun AppItem(
     appInfo: AppInfo,
+    glass: WallpaperGlass,
     selectMode: Boolean,
     selected: Boolean,
     onTap: (AppInfo) -> Unit,
@@ -1444,10 +1448,9 @@ private fun AppItem(
         }
     }
 
-    val glass = rememberWallpaperGlass()
     Box(
         modifier = Modifier.fillMaxWidth()
-            .then(glass.modifier)
+            .then(glass.glassModifier())
             .clip(Rectangle.copy(cornerRadius = 16.dp))
             .background(glass.color)
             .combinedClickable(

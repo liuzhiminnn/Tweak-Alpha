@@ -45,6 +45,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import io.github.lumkit.tweak.common.component.WallpaperScaffold
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -123,6 +124,7 @@ fun FpsRecordThreadsScreen(
             floatingToolbarPosition = ToolbarPosition.BottomEnd,
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier
                     .layerBackdrop(backdrop)
@@ -160,6 +162,7 @@ fun FpsRecordThreadsScreen(
                         ThreadLoadCard(
                             model = card,
                             xAxis = xAxis,
+                            glass = glass,
                         )
                     }
                 }
@@ -172,6 +175,7 @@ fun FpsRecordThreadsScreen(
 private fun ThreadLoadCard(
     model: ThreadLoadCardModel,
     xAxis: LineChartXAxisData,
+    glass: WallpaperGlass,
 ) {
     val avgMaxText = stringResource(Res.string.text_thread_load_avg_max).format(model.avgLoad,model.maxLoad)
     val chartData = remember(model) {
@@ -186,10 +190,8 @@ private fun ThreadLoadCard(
         )
     }
 
-    val glass = rememberWallpaperGlass()
-
     Card(
-        modifier = Modifier.fillMaxWidth().then(glass.modifier),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         colors = CardDefaults.defaultColors(
             color = glass.color,
         )

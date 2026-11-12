@@ -644,7 +644,7 @@ private fun ProcessListItem(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .then(glass.modifier)
+            .then(glass.glassModifier())
             .clip(Rectangle.copy(cornerRadius = 16.dp))
             .background(glass.color)
             .clickable(onClick = onClick),

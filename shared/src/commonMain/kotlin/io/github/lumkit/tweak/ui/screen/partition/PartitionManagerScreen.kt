@@ -51,6 +51,7 @@ import io.github.lumkit.tweak.common.component.LocalBackdrop
 import io.github.lumkit.tweak.common.component.ScreenSurface
 import io.github.lumkit.tweak.common.component.TopBar
 import io.github.lumkit.tweak.common.component.WallpaperScaffold
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.feature.PartitionDeviceInfo
 import io.github.lumkit.tweak.common.feature.commitBackupPartitions
@@ -292,6 +293,7 @@ private fun PartitionManagerScreen(
             floatingToolbarPosition = ToolbarPosition.BottomEnd,
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             Column(
                 modifier = Modifier.layerBackdrop(backdrop)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
@@ -308,13 +310,14 @@ private fun PartitionManagerScreen(
                     ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                InfoCard(info)
+                InfoCard(info, glass)
                 ActionCard(
                     title = stringResource(Res.string.text_partition_flash_title),
                     summary = stringResource(Res.string.text_partition_flash_summary),
                     warning = stringResource(Res.string.text_partition_flash_warning),
                     button = stringResource(Res.string.text_partition_select_file),
                     enabled = !loadingPartitions,
+                    glass = glass,
                     onClick = {
                         if (PartitionImageSession.isRunning()) {
                             viewModel.notifyBusy()
@@ -329,6 +332,7 @@ private fun PartitionManagerScreen(
                     warning = null,
                     button = stringResource(Res.string.text_partition_select),
                     enabled = !loadingPartitions,
+                    glass = glass,
                     onClick = viewModel::prepareBackup,
                 )
             }
@@ -391,9 +395,9 @@ private fun PartitionManagerScreen(
 }
 
 @Composable
-private fun InfoCard(info: PartitionDeviceInfo) {
+private fun InfoCard(info: PartitionDeviceInfo, glass: WallpaperGlass) {
     SelectionContainer {
-        SectionCard {
+        SectionCard(glass) {
             SmallTitle(
                 text = stringResource(Res.string.text_partition_device_info),
                 insideMargin = PaddingValues(bottom = 12.dp)
@@ -413,9 +417,10 @@ private fun ActionCard(
     warning: String?,
     button: String,
     enabled: Boolean,
+    glass: WallpaperGlass,
     onClick: () -> Unit,
 ) {
-    SectionCard {
+    SectionCard(glass) {
         SmallTitle(text = title, insideMargin = PaddingValues(bottom = 12.dp))
         Text(
             text = summary,
@@ -441,11 +446,13 @@ private fun ActionCard(
 }
 
 @Composable
-private fun SectionCard(content: @Composable () -> Unit) {
-    val glass = rememberWallpaperGlass()
+private fun SectionCard(
+    glass: WallpaperGlass,
+    content: @Composable () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxWidth()
-            .then(glass.modifier)
+            .then(glass.glassModifier())
             .clip(RoundedCornerShape(16.dp))
             .background(glass.color)
             .padding(16.dp),

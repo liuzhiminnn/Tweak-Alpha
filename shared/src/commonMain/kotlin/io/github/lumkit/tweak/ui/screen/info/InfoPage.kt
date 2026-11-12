@@ -64,7 +64,9 @@ import com.kyant.shapes.copy
 import io.github.lumkit.tweak.common.component.CategoryCard
 import io.github.lumkit.tweak.common.component.ChartState
 import io.github.lumkit.tweak.common.component.LintStackChart
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberChartState
+import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.utils.isInfoPageSectionVisible
 import io.github.lumkit.tweak.common.utils.animatedColorAsBattery
 import io.github.lumkit.tweak.common.utils.animatedColorAsUsed
@@ -151,6 +153,7 @@ fun InfoPage(
         viewModel.moveSection(from.index, to.index)
         hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
+    val glass = rememberWallpaperGlass()
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -236,7 +239,7 @@ fun InfoPage(
                                     ),
                             ) {
                                 when (InfoPageSection.fromKey(sectionKey)) {
-                                    InfoPageSection.Cpu -> CpuInfoContent(viewModel) { vo ->
+                                    InfoPageSection.Cpu -> CpuInfoContent(viewModel, glass) { vo ->
                                         navigator.navigate(
                                             Screen.ProcessManager(
                                                 scrollToPackage = vo.packageName,
@@ -244,9 +247,9 @@ fun InfoPage(
                                             )
                                         )
                                     }
-                                    InfoPageSection.Memory -> MemoryInfoContent(viewModel)
-                                    InfoPageSection.Gpu -> GpuInfoContent(viewModel)
-                                    InfoPageSection.More -> MoreInfoContent(viewModel)
+                                    InfoPageSection.Memory -> MemoryInfoContent(viewModel, glass)
+                                    InfoPageSection.Gpu -> GpuInfoContent(viewModel, glass)
+                                    InfoPageSection.More -> MoreInfoContent(viewModel, glass)
                                     null -> Unit
                                 }
                             }
@@ -289,6 +292,7 @@ fun InfoPage(
 @Composable
 private fun CpuInfoContent(
     viewModel: DeviceInfoViewModel,
+    glass: WallpaperGlass,
     onTopProcessTap: (DeviceInfoViewModel.TopProcessVo) -> Unit,
 ) {
     val cpuState by viewModel.cpuInfoState.collectAsStateWithLifecycle()
@@ -323,8 +327,9 @@ private fun CpuInfoContent(
     CategoryCard(
         title = stringResource(Res.string.text_cpu_state),
         subTitle = cpuSubtitle,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
         pressFeedbackType = PressFeedbackType.None,
+        color = glass.color,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
@@ -563,7 +568,7 @@ private fun FlowRowScope.CpuCoreItem(core: DeviceInfoViewModel.CoreInfoModel) {
 }
 
 @Composable
-private fun MemoryInfoContent(viewModel: DeviceInfoViewModel) {
+private fun MemoryInfoContent(viewModel: DeviceInfoViewModel, glass: WallpaperGlass) {
     val memoryState by viewModel.memoryInfoState.collectAsStateWithLifecycle()
 
     // 高频采样下不做进度动画，避免 Debug 下动画帧叠加卡顿
@@ -605,7 +610,9 @@ private fun MemoryInfoContent(viewModel: DeviceInfoViewModel) {
             ),
     ) {
         CategoryCard(
-            title = stringResource(Res.string.text_memory_state)
+            title = stringResource(Res.string.text_memory_state),
+            modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
+            color = glass.color,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -757,7 +764,7 @@ private fun MemoryTable(
 }
 
 @Composable
-private fun GpuInfoContent(viewModel: DeviceInfoViewModel) {
+private fun GpuInfoContent(viewModel: DeviceInfoViewModel, glass: WallpaperGlass) {
     val density = LocalDensity.current
     val translateY = remember {
         with(density) {
@@ -770,7 +777,9 @@ private fun GpuInfoContent(viewModel: DeviceInfoViewModel) {
     val gpuSupportedState by viewModel.gpuSupported.collectAsStateWithLifecycle()
 
     CategoryCard(
-        title = stringResource(Res.string.text_gpu_state)
+        title = stringResource(Res.string.text_gpu_state),
+        modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
+        color = glass.color,
     ) {
         if (gpuSupportedState) {
             Row(
@@ -874,7 +883,7 @@ private fun GpuInfoContent(viewModel: DeviceInfoViewModel) {
 }
 
 @Composable
-private fun MoreInfoContent(viewModel: DeviceInfoViewModel) {
+private fun MoreInfoContent(viewModel: DeviceInfoViewModel, glass: WallpaperGlass) {
     val moreInfoModel by viewModel.moreInfoState.collectAsStateWithLifecycle()
     val enabledCards by viewModel.enabledCards.collectAsStateWithLifecycle()
     val showBattery = "battery" in enabledCards
@@ -887,10 +896,10 @@ private fun MoreInfoContent(viewModel: DeviceInfoViewModel) {
         maxItemsInEachRow = 2,
     ) {
         if (showBattery) {
-            BatteryContent(moreInfoModel?.battery)
+            BatteryContent(moreInfoModel?.battery, glass)
         }
         if (showStorage) {
-            StorageContent(moreInfoModel?.storage)
+            StorageContent(moreInfoModel?.storage, glass)
         }
     }
 }
@@ -898,6 +907,7 @@ private fun MoreInfoContent(viewModel: DeviceInfoViewModel) {
 @Composable
 private fun FlowRowScope.BatteryContent(
     batteryModel: DeviceInfoViewModel.BatteryInfoModel?,
+    glass: WallpaperGlass,
 ) {
     val load = batteryModel?.capacity ?: 0f
     val loadColor by animatedColorAsBattery(load)
@@ -906,6 +916,8 @@ private fun FlowRowScope.BatteryContent(
         title = stringResource(Res.string.text_battery),
         modifier = Modifier.fillMaxWidth()
             .weight(1f)
+            .then(glass.glassModifier()),
+        color = glass.color,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -979,6 +991,7 @@ private fun FlowRowScope.BatteryContent(
 @Composable
 private fun FlowRowScope.StorageContent(
     storageModel: DeviceInfoViewModel.StorageInfoModel?,
+    glass: WallpaperGlass,
 ) {
     val load = storageModel?.usedLoad ?: 0f
     val loadColor by animatedColorAsUsed(load)
@@ -1010,7 +1023,8 @@ private fun FlowRowScope.StorageContent(
     ) {
         CategoryCard(
             title = stringResource(Res.string.text_storage),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
+            color = glass.color,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

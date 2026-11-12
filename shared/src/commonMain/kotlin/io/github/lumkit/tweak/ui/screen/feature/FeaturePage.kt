@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lumkit.tweak.LocalSnackBarHostState
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.utils.logD
 import io.github.lumkit.tweak.model.AppearanceSettingsStore
@@ -70,6 +71,7 @@ fun FeaturePage(
     val navigator = LocalNavigator.current
     val hostState = LocalSnackBarHostState.current
     val scope = rememberCoroutineScope()
+    val glass = rememberWallpaperGlass()
     val padding = remember(contentPadding, direction) {
         PaddingValues(
             start = contentPadding.calculateLeftPadding(direction),
@@ -101,7 +103,7 @@ fun FeaturePage(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
             items(providers) { category ->
-                FeatureCategoryItem(category, runtimeMode, hostState, scope, navigator::navigate)
+                FeatureCategoryItem(category, runtimeMode, hostState, scope, glass, navigator::navigate)
             }
         }
 }
@@ -112,6 +114,7 @@ private fun FeatureCategoryItem(
     runtimeMode: RuntimeMode?,
     hostState: SnackbarHostState,
     scope: CoroutineScope,
+    glass: WallpaperGlass,
     onClick: (route: Screen) -> Unit,
 ) {
     Column(
@@ -127,7 +130,7 @@ private fun FeatureCategoryItem(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     rowItems.onEach { provider ->
-                        FeatureItem(provider, runtimeMode, hostState, scope, onClick)
+                        FeatureItem(provider, runtimeMode, hostState, scope, glass, onClick)
                     }
 
                     repeat(2 - rowItems.size) {
@@ -145,6 +148,7 @@ private fun RowScope.FeatureItem(
     runtimeMode: RuntimeMode?,
     hostState: SnackbarHostState,
     scope: CoroutineScope,
+    glass: WallpaperGlass,
     onClick: (route: Screen) -> Unit,
 ) {
     val feature by remember {
@@ -155,8 +159,6 @@ private fun RowScope.FeatureItem(
     val featureState = remember(runtimeMode, feature) { feature.availableState(runtimeMode) }
     var enabled by remember(feature) { mutableStateOf(true) }
     val description = feature.ruleDescription()
-
-    val glass = rememberWallpaperGlass()
 
     LaunchedEffect(feature, featureState) {
         val rule = feature.rule()
@@ -174,7 +176,7 @@ private fun RowScope.FeatureItem(
             text = stringResource(feature.description),
         ) {
             Card(
-                modifier = glass.modifier,
+                modifier = glass.glassModifier(),
                 colors = CardDefaults.defaultColors(
                     color = glass.color,
                 ),

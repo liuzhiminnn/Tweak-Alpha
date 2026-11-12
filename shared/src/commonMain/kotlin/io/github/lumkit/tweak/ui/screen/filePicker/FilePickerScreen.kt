@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
@@ -166,6 +167,7 @@ fun FilePickerScreen(route: Screen.FilePicker) {
             },
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     modifier = Modifier
@@ -183,9 +185,8 @@ fun FilePickerScreen(route: Screen.FilePicker) {
                 ) {
                     if (route.action.selectsDirectory) {
                         item {
-                            val glass = rememberWallpaperGlass()
                             Card(
-                                modifier = glass.modifier,
+                                modifier = glass.glassModifier(),
                                 colors = CardDefaults.defaultColors(color = glass.color),
                             ) {
                                 BasicComponent(
@@ -209,9 +210,8 @@ fun FilePickerScreen(route: Screen.FilePicker) {
 
                     if (canGoUp) {
                         item {
-                            val glass = rememberWallpaperGlass()
                             Card(
-                                modifier = glass.modifier,
+                                modifier = glass.glassModifier(),
                                 colors = CardDefaults.defaultColors(color = glass.color),
                             ) {
                                 BasicComponent(
@@ -276,6 +276,7 @@ fun FilePickerScreen(route: Screen.FilePicker) {
                             ) { entry ->
                                 FilePickerEntryItem(
                                     entry = entry,
+                                    glass = glass,
                                     action = route.action,
                                     selected = entry.path in selectedPaths,
                                     onOpenDirectory = { currentPath = entry.path },
@@ -318,6 +319,7 @@ fun FilePickerScreen(route: Screen.FilePicker) {
 @Composable
 private fun FilePickerEntryItem(
     entry: FileEntry,
+    glass: WallpaperGlass,
     action: FilePickerAction,
     selected: Boolean,
     onOpenDirectory: () -> Unit,
@@ -325,9 +327,8 @@ private fun FilePickerEntryItem(
 ) {
     val selectable = if (action.selectsDirectory) entry.isDirectory else !entry.isDirectory
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = glass.modifier,
+        modifier = glass.glassModifier(),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         BasicComponent(

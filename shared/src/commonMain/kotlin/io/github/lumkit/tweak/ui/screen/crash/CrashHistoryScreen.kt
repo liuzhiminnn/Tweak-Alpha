@@ -34,6 +34,7 @@ import io.github.lumkit.tweak.common.component.LocalBackdrop
 import io.github.lumkit.tweak.common.component.ScreenSurface
 import io.github.lumkit.tweak.common.component.TopBar
 import io.github.lumkit.tweak.common.component.WallpaperScaffold
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.crash.CrashLogEntry
 import io.github.lumkit.tweak.common.crash.CrashLogSource
@@ -89,6 +90,7 @@ fun CrashHistoryScreen(
             },
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
             LazyColumn(
                 modifier = Modifier
                     .layerBackdrop(backdrop)
@@ -120,7 +122,7 @@ fun CrashHistoryScreen(
                     }
                 }
                 items(items, key = { it.path }) { entry ->
-                    CrashLogRow(entry) {
+                    CrashLogRow(entry, glass) {
                         navigator.navigate(Screen.CrashDetail(entry.path))
                     }
                 }
@@ -132,6 +134,7 @@ fun CrashHistoryScreen(
 @Composable
 private fun CrashLogRow(
     entry: CrashLogEntry,
+    glass: WallpaperGlass,
     onClick: () -> Unit,
 ) {
     val tag = when (entry.source) {
@@ -151,11 +154,10 @@ private fun CrashLogRow(
             append(entry.preview)
         }
     }
-    val glass = rememberWallpaperGlass()
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .then(glass.modifier)
+            .then(glass.glassModifier())
             .clip(Rectangle.copy(cornerRadius = 16.dp))
             .background(glass.color)
             .clickable(onClick = onClick),

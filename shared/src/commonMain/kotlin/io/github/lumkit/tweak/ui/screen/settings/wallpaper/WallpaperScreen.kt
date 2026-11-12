@@ -66,6 +66,7 @@ import io.github.lumkit.tweak.common.component.LocalWallpaperBackdrop
 import io.github.lumkit.tweak.common.component.LocalWallpaperVisible
 import io.github.lumkit.tweak.common.component.ScreenSurface
 import io.github.lumkit.tweak.common.component.TopBar
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.WallpaperLayer
 import io.github.lumkit.tweak.common.component.WallpaperScaffold
 import io.github.lumkit.tweak.common.component.rememberScreenCornerRadius
@@ -205,6 +206,7 @@ fun WallpaperScreen(wallpaper: Screen.Wallpaper) {
             floatingToolbarPosition = ToolbarPosition.BottomEnd,
         ) { padding ->
             val backdrop = LocalBackdrop.current
+            val glass = rememberWallpaperGlass()
 
             val contentPadding = remember(padding, direction) {
                 PaddingValues(
@@ -230,7 +232,7 @@ fun WallpaperScreen(wallpaper: Screen.Wallpaper) {
                 }
 
                 item {
-                    WallpaperControls(viewModel)
+                    WallpaperControls(viewModel, glass)
                 }
             }
         }
@@ -356,7 +358,7 @@ private fun PreviewGrid(radius: Dp) {
                             Card(
                                 modifier = Modifier
                                     .size(side)
-                                    .then(glass.modifier),
+                                    .then(glass.glassModifier()),
                                 colors = CardDefaults.defaultColors(color = glass.color),
                                 cornerRadius = 8.dp,
                             ) {}
@@ -378,7 +380,7 @@ internal fun wallpaperPreviewHeight(
 }
 
 @Composable
-private fun WallpaperControls(viewModel: WallpaperViewModel) {
+private fun WallpaperControls(viewModel: WallpaperViewModel, glass: WallpaperGlass) {
     val snackbarHostState = LocalSnackBarHostState.current
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val draft by viewModel.draft.collectAsStateWithLifecycle()
@@ -410,9 +412,8 @@ private fun WallpaperControls(viewModel: WallpaperViewModel) {
         }
     }
 
-    val glass = rememberWallpaperGlass()
     Card(
-        modifier = glass.modifier,
+        modifier = glass.glassModifier(),
         colors = CardDefaults.defaultColors(color = glass.color),
     ) {
         SwitchPreference(

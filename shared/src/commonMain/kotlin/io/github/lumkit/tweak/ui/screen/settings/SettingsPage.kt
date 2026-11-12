@@ -44,6 +44,7 @@ import io.github.lumkit.tweak.LocalSnackBarHostState
 import io.github.lumkit.tweak.common.base.BaseViewModel
 import io.github.lumkit.tweak.common.component.Block
 import io.github.lumkit.tweak.common.component.Logo
+import io.github.lumkit.tweak.common.component.WallpaperGlass
 import io.github.lumkit.tweak.common.component.WallpaperScaffold
 import io.github.lumkit.tweak.common.component.rememberWallpaperGlass
 import io.github.lumkit.tweak.common.database.battery.BatteryRecordDefaults
@@ -254,6 +255,8 @@ fun SettingsPage(
             16.dp
         }
     )
+    // 页面在 MainScreen 的 WallpaperScaffold content 内组合，这里拿到的是壁纸层
+    val glass = rememberWallpaperGlass()
 
     LazyColumn(
         modifier = Modifier
@@ -270,26 +273,26 @@ fun SettingsPage(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                ThemeContent(viewModel)
+                ThemeContent(viewModel, glass)
             }
 
             item {
-                FrameworkContent(viewModel)
+                FrameworkContent(viewModel, glass)
             }
 
             item {
-                AboutContent()
+                AboutContent(glass)
             }
         }
 }
 
 @Composable
 private fun SettingsPreferenceGroup(
+    glass: WallpaperGlass,
     modifier: Modifier = Modifier,
     title: String = "",
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val glass = rememberWallpaperGlass()
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -297,7 +300,7 @@ private fun SettingsPreferenceGroup(
         Card(
             modifier = modifier
                 .fillMaxWidth()
-                .then(glass.modifier),
+                .then(glass.glassModifier()),
             pressFeedbackType = PressFeedbackType.None,
             colors = CardDefaults.defaultColors(color = glass.color),
         ) {
@@ -324,10 +327,11 @@ val RuntimeMode.stringResource: StringResource
     }
 
 @Composable
-private fun ThemeContent(viewModel: SettingsViewModel) {
+private fun ThemeContent(viewModel: SettingsViewModel, glass: WallpaperGlass) {
     val navigator = LocalNavigator.current
 
     SettingsPreferenceGroup(
+        glass = glass,
         modifier = Modifier.fillMaxWidth(),
         title = stringResource(Res.string.text_theme),
     ) {
@@ -508,7 +512,7 @@ private fun ThemeContent(viewModel: SettingsViewModel) {
 }
 
 @Composable
-private fun FrameworkContent(viewModel: SettingsViewModel) {
+private fun FrameworkContent(viewModel: SettingsViewModel, glass: WallpaperGlass) {
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -542,6 +546,7 @@ private fun FrameworkContent(viewModel: SettingsViewModel) {
     }
 
     SettingsPreferenceGroup(
+        glass = glass,
         modifier = Modifier.fillMaxWidth(),
         title = stringResource(Res.string.text_framework),
     ) {
@@ -798,10 +803,11 @@ private fun FrameworkContent(viewModel: SettingsViewModel) {
 }
 
 @Composable
-private fun AboutContent() {
+private fun AboutContent(glass: WallpaperGlass) {
     val navigator = LocalNavigator.current
 
     SettingsPreferenceGroup(
+        glass = glass,
         modifier = Modifier.fillMaxWidth(),
         title = stringResource(Res.string.text_about),
     ) {
@@ -902,7 +908,7 @@ private fun InfoPageCardsSheet(
         ) {
             val glass = rememberWallpaperGlass()
             Card(
-                modifier = Modifier.fillMaxWidth().then(glass.modifier),
+                modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
                 pressFeedbackType = PressFeedbackType.None,
                 colors = CardDefaults.defaultColors(color = glass.color),
             ) {
@@ -985,7 +991,7 @@ private fun BatteryUnitCalibrationSheet(
         ) {
             val glass = rememberWallpaperGlass()
             Card(
-                modifier = Modifier.fillMaxWidth().then(glass.modifier),
+                modifier = Modifier.fillMaxWidth().then(glass.glassModifier()),
                 pressFeedbackType = PressFeedbackType.None,
                 colors = CardDefaults.defaultColors(color = glass.color),
             ) {
