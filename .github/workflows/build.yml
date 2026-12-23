@@ -50,8 +50,22 @@ jobs:
           echo "Using sdkmanager: $SDKMANAGER"
           "$SDKMANAGER" --version
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" "cmake;3.22.1"
-          ls "$ANDROID_HOME"
+          echo "=== Installed before ==="
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+          ls "$ANDROID_HOME/cmake" || true
+          echo "=== Available (stable) ==="
+          "$SDKMANAGER" --list 2>/dev/null | grep -E "platforms;android-|build-tools;[0-9]+|cmake;" | sort -u | tail -40 || true
+          echo "=== Available (canary) ==="
+          "$SDKMANAGER" --list --channel=3 2>/dev/null | grep -E "platforms;android-|build-tools;[0-9]+|cmake;" | sort -u | tail -40 || true
+          for pkg in "platforms;android-37" "build-tools;37.0.0" "cmake;3.22.1"; do
+            "$SDKMANAGER" --install "$pkg" || true
+          done
+          "$SDKMANAGER" --channel=3 --install "platforms;android-CinnamonBun" || true
+          echo "=== Installed after ==="
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+          ls "$ANDROID_HOME/cmake" || true
 
       - name: Generate CI signing keystore
         run: |
@@ -70,7 +84,7 @@ jobs:
           TWEAK_RELEASE_STORE_PASSWORD: android
         run: |
           chmod +x ./gradlew
-          ./gradlew :androidApp:assembleProdDebug --stacktrace
+          ./gradlew :androidApp:assembleProdDebug -Pandroid.builder.sdkDownload=true --stacktrace
 
       - name: Show build outputs
         if: always()
