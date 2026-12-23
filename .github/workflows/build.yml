@@ -1,0 +1,76 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Assemble prodDebug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            gradle/wrapper/gradle-wrapper.properties
+            gradle/libs.versions.toml
+            build-logic/**/*.gradle.kts
+            **/*.gradle.kts
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept licenses and install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "cmake;3.22.1"
+
+      - name: Generate CI signing keystore
+        run: |
+          rm -f androidApp/sign/tweak-alpha
+          mkdir -p androidApp/sign
+          keytool -genkeypair \
+            -keystore androidApp/sign/tweak-alpha \
+            -storepass android -keypass android \
+            -alias tweak -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Tweak CI, OU=CI, O=Tweak, C=CN"
+
+      - name: Build prod debug APK
+        env:
+          TWEAK_RELEASE_KEY_ALIAS: tweak
+          TWEAK_RELEASE_KEY_PASSWORD: android
+          TWEAK_RELEASE_STORE_PASSWORD: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :androidApp:assembleProdDebug --stacktrace
+
+      - name: Show build outputs
+        if: always()
+        run: ls -lR androidApp/build/outputs/apk || true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tweak-alpha-prod-debug
+          path: androidApp/build/outputs/apk/prod/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
